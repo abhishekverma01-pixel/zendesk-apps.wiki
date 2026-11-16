@@ -1,10 +1,10 @@
-# Welcome to the Zendesk Apps Suite Wiki
+# 📚 Welcome to the Zendesk Apps Suite Wiki
 
 Welcome to the official technical and operational documentation for the **Zendesk Views, Filters & Duplicate Management** application suite. This wiki serves as the central knowledge base for software engineers, Zendesk administrators, operations leads, and interviewers evaluating the system's architecture.
 
 ---
 
-## Wiki Table of Contents
+## 📑 Wiki Table of Contents
 
 * [1. System Overview & Problem Statement](#1-system-overview--problem-statement)
 * [2. High-Level Architecture (ZAF v2)](#2-high-level-architecture-zaf-v2)
@@ -30,6 +30,32 @@ In high-volume customer support operations (handling 10,000+ tickets/month), sup
 ### The Solution:
 A native, zero-dependency **Zendesk Apps Framework (ZAF v2)** application embedded directly into the agent workspace, providing instant hover previews, real-time client-side slicing across 9 dimensions, and an intelligent duplicate detection queue with native ticket merging.
 
+---
+
+## 2. High-Level Architecture (ZAF v2)
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│                        Zendesk Agent Workspace                        │
+├───────────────────────────────┬────────────────────────────────────────┤
+│     Left Navigation Bar       │           Main Iframe Window           │
+│   ┌───────────────────────┐   │  ┌──────────────────────────────────┐  │
+│   │ 📊 Views App Icon     │───┼─▶│ 1. Views Sidebar (Shared/Private)│  │
+│   └───────────────────────┘   │  │ 2. Real-Time Filter Drawer (⚡)   │  │
+│                               │  │ 3. 30-per-page Fast Table View   │  │
+│                               │  │ 4. Duplicate Detection Queue     │  │
+│                               │  │ 5. Zendesk Native Search & Merge │  │
+│                               │  └──────────────────────────────────┘  │
+└───────────────────────────────┴────────────────────────────────────────┘
+                                   │
+                                   ▼ ZAF SDK v2 (`client.request`)
+┌────────────────────────────────────────────────────────────────────────┐
+│                     Zendesk Support REST APIs                          │
+│  • GET  /api/v2/views/active.json       • GET /api/v2/users/me.json    │
+│  • GET  /api/v2/views/{id}/execute.json • GET /api/v2/search.json      │
+│  • POST /api/v2/tickets/{id}/merge.json • GET /api/v2/tickets/{id}.json│
+└────────────────────────────────────────────────────────────────────────┘
+```
 
 ### Technology Stack:
 * **Framework:** Zendesk Apps Framework (ZAF) v2.0
@@ -39,7 +65,6 @@ A native, zero-dependency **Zendesk Apps Framework (ZAF v2)** application embedd
 
 ---
 
-▼ ZAF SDK v2 (client.request) ┌────────────────────────────────────────────────────────────────────────┐ │ Zendesk Support REST APIs │ │ • GET /api/v2/views/active.json • GET /api/v2/users/me.json │ │ • GET /api/v2/views/{id}/execute.json • GET /api/v2/search.json │ │ • POST /api/v2/tickets/{id}/merge.json • GET /api/v2/tickets/{id}.json│ └────────────────────────────────────────────────────────────────────────┘
 ## 3. Core Modules & Deep Dive
 
 ### 3.1 Instant Ticket Hover Previews
@@ -79,7 +104,7 @@ Agents can click **⚡ Filter** to open an interactive drawer with 9 simultaneou
 
 ---
 
-**4. API Integration & Data Flow**
+## 4. API Integration & Data Flow
 
 | Endpoint | Method | Purpose |
 | :--- | :---: | :--- |
@@ -91,6 +116,7 @@ Agents can click **⚡ Filter** to open an interactive drawer with 9 simultaneou
 | `/api/v2/tickets/{id}/merge.json` | `POST` | Executes native ticket merge with source & target comments |
 
 ### Sample Merge Payload:
+
 ```json
 POST /api/v2/tickets/9443861/merge.json
 Content-Type: application/json
@@ -102,23 +128,45 @@ Content-Type: application/json
   "target_comment_is_public": false,
   "source_comment_is_public": false
 }
+```
 
-**5. Security, Permissions & Scopes**
-Access Control: The app strictly enforces Zendesk's role-based access rules. Personal views belonging to other agents are excluded, and shared views respect group restrictions (currentUserGroupIds).
-Cross-Site Scripting (XSS) Prevention: All dynamic data (ticket subjects, descriptions, user names, emails) passes through an HTML entity sanitizer (escapeHtml) before DOM insertion.
-Sandbox Compliance: Complies with modern browser iframe isolation standards under ZAF v2 without requiring unvetted external scripts.
+---
 
-**6. Installation & Deployment Guide**
-**Building the Package:**
+## 5. Security, Permissions & Scopes
 
-Run the automated packaging script from the project root : python3 build-zip.py
-This generates dist/zendesk-view-descriptions-app.zip containing all validated assets, translations, and manifest metadata.
+* **Access Control:** The app strictly enforces Zendesk's role-based access rules. Personal views belonging to other agents are excluded, and shared views respect group restrictions (`currentUserGroupIds`).
+* **Cross-Site Scripting (XSS) Prevention:** All dynamic data (ticket subjects, descriptions, user names, emails) passes through an HTML entity sanitizer (`escapeHtml`) before DOM insertion.
+* **Sandbox Compliance:** Complies with modern browser iframe isolation standards under ZAF v2 without requiring unvetted external scripts.
 
-**Installing in Zendesk:**
+---
 
-Log in to Zendesk Support as an Administrator.
-Navigate to Admin Center ➔ Apps and integrations ➔ Apps ➔ Zendesk Support apps.
-Click Upload private app (top-right).
-Enter App Name: Views Filter & Duplicates.
-Upload dist/zendesk-view-descriptions-app.zip.
-Click Install. The app will appear on the far-left navigation bar (📊).
+## 6. Installation & Deployment Guide
+
+### Building the Package:
+Run the automated packaging script from the project root:
+```bash
+python3 build-zip.py
+```
+This generates `dist/zendesk-view-descriptions-app.zip` containing all validated assets, translations, and manifest metadata.
+
+### Installing in Zendesk:
+1. Log in to Zendesk Support as an **Administrator**.
+2. Navigate to **Admin Center** ➔ **Apps and integrations** ➔ **Apps** ➔ **Zendesk Support apps**.
+3. Click **Upload private app** (top-right).
+4. Enter App Name: `Views Filter & Duplicates`.
+5. Upload `dist/zendesk-view-descriptions-app.zip`.
+6. Click **Install**. The app will appear on the far-left navigation bar (📊).
+
+---
+
+## 7. Roadmap & Future Enhancements
+
+* [x] Instant Hover Problem Descriptions
+* [x] 9-Field Real-Time Multi-Dimensional Filter
+* [x] Calendar Date Presets (2026, 30 Days)
+* [x] Duplicate Customer Ticket Queue
+* [x] Interactive Checkboxes & Dynamic Merge Action
+* [x] Zendesk-Native Search & Merge Dialog (ID, Name, Email)
+* [x] Ignorable Cross-Organization Mismatch Alert
+* [ ] AI-Powered Ticket Similarity Scoring
+* [ ] Automated Macro Suggestions Based on Hover Description
