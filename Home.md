@@ -158,15 +158,3 @@ This generates `dist/zendesk-view-descriptions-app.zip` containing all validated
 6. Click **Install**. The app will appear on the far-left navigation bar (📊).
 
 ---
-
-## 7. Roadmap & Future Enhancements
-
-* [x] Instant Hover Problem Descriptions
-* [x] 9-Field Real-Time Multi-Dimensional Filter
-* [x] Calendar Date Presets (2026, 30 Days)
-* [x] Duplicate Customer Ticket Queue
-* [x] Interactive Checkboxes & Dynamic Merge Action
-* [x] Zendesk-Native Search & Merge Dialog (ID, Name, Email)
-* [x] Ignorable Cross-Organization Mismatch Alert
-* [ ] AI-Powered Ticket Similarity Scoring
-* [ ] Automated Macro Suggestions Based on Hover Description
